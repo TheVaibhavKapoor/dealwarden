@@ -4,10 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dealwarden"
-version = "0.1.0"
+version = "0.2.0"
 description = "The agent that watches your sales pipeline."
 readme = "README.md"
 requires-python = ">=3.10"
+keywords = ["dealwarden", "agent", "mcp", "cli", "local-first"]
 license = { text = "MIT" }
 authors = [{ name = "Vaibhav Kapoor" }]
 
@@ -16,3 +17,8 @@ dealwarden = "dealwarden.cli:main"
 
 [tool.setuptools]
 packages = ["dealwarden"]
+
+[project.urls]
+Homepage = "https://thevaibhavkapoor.github.io/dealwarden/"
+Repository = "https://github.com/TheVaibhavKapoor/dealwarden"
+Issues = "https://github.com/TheVaibhavKapoor/dealwarden/issues"
