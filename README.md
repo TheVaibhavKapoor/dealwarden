@@ -1,16 +1,38 @@
+<div align="center">
+
 ![dealwarden](assets/banner.svg)
 
 [![CI](https://github.com/TheVaibhavKapoor/dealwarden/actions/workflows/ci.yml/badge.svg)](https://github.com/TheVaibhavKapoor/dealwarden/actions/workflows/ci.yml)
+[![Playground](https://img.shields.io/badge/playground-try_it_free-brightgreen)](https://thevaibhavkapoor.github.io/dealwarden/)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 
-**Reads your CRM export and tells you which deals need a follow-up, a next step or a new close date.**
+### [**Try it in your browser, free, no sign-up →**](https://thevaibhavkapoor.github.io/dealwarden/)
 
-It is a small rule-based agent: leave it running and it rewrites your brief whenever your data or the date changes. No AI model, no account, no network calls. Your data stays on your computer.
+</div>
 
-> Version 0.1: an early, deliberately simple release.
+**Turns a CRM export into a short list of deals to follow up, fix or close.** Built for founders, freelancers and small sales teams.
 
-## Quickstart
+![Dashboard from the sample data](assets/dashboard.png)
+
+## Why use it
+
+- **Free and private.** No account, no API key, no dependencies. The command line makes no network calls, and the playground processes your data in your browser tab.
+- **Answers, not charts only.** A prioritised list of what to do next, each with the reason.
+- **Your files.** Plain CSV in, Markdown, JSON or an HTML dashboard out.
+- **Works with AI assistants.** An [MCP server](docs/mcp.md), a [skill](skills/dealwarden/SKILL.md) and a [Claude Code agent](.claude/agents/dealwarden.md) are included.
+
+The checks are fixed rules, not an AI model, so the same data gives the same answer.
+
+## Three ways to use it
+
+| Way | How |
+|---|---|
+| Browser | [Open the playground](https://thevaibhavkapoor.github.io/dealwarden/) |
+| Command line | Install below |
+| AI assistant | [Connect the MCP server](docs/mcp.md) |
+
+## Install
 
 ```bash
 git clone https://github.com/TheVaibhavKapoor/dealwarden.git
@@ -19,9 +41,25 @@ pip install .
 dealwarden demo
 ```
 
-## Real output from the demo
+## Everyday commands
 
-Produced by `dealwarden demo --today 2026-01-15` (all data is fictional):
+```bash
+dealwarden init                          # empty files in ./data
+dealwarden import export.csv            # bring in a CSV export
+dealwarden add deal="Website redesign" company="Example Co" stage=proposal value=12000
+dealwarden update --where deal="Website redesign" stage=negotiation
+dealwarden run                           # today's brief
+dealwarden run --format html --out brief.html
+dealwarden watch                         # keep brief.md current
+dealwarden snooze ID --days 7
+dealwarden check                         # find mistakes in your data
+```
+
+`add`, `update` and `import` validate the whole file before saving and keep a `.bak` copy of the previous version.
+
+## Sample output
+
+All sample data is fictional. This is the real output for 15 January 2026:
 
 ```markdown
 # dealwarden brief for 2026-01-15
@@ -32,45 +70,49 @@ Produced by `dealwarden demo --today 2026-01-15` (all data is fictional):
 
 ## Do next
 
-1. **Follow up on Annual license (Example Retail)** `45bb23f4`
-   No contact for 9 days; the limit for negotiation is 4.
-2. **Reset the close date for Support renewal (Demo Health)** `cd7264b1`
+1. **Reset the close date for Support renewal (Demo Health)** `cd7264b1` (high)
    It passed on 2026-01-11 and the deal is still open.
-3. **Set a next step for Pilot rollout (Sample Logistics)** `1c1a2e7b`
-   No next step is recorded.
-4. **Follow up on Data add-on (Placeholder Labs)** `8fb6d3f1`
+2. **Follow up on Annual license (Example Retail)** `45bb23f4` (medium)
+   No contact for 9 days; the limit for negotiation is 4.
+3. **Follow up on Data add-on (Placeholder Labs)** `8fb6d3f1` (medium)
    No contact for 30 days; the limit for lead is 14.
+4. **Set a next step for Pilot rollout (Sample Logistics)** `1c1a2e7b` (medium)
+   No next step is recorded.
 ```
 
-## Use your own data
+## Your data
 
-Put your files in a folder called `data`, then:
+- `deals.csv`: `deal`, `company`, `stage`, `value`, `last_contact`, `next_step`, `close_date`
 
-```bash
-dealwarden run                      # print today's brief
-dealwarden watch --out brief.md     # keep running and keep brief.md current
-dealwarden snooze ID --days 7       # hide an action for a while
-```
-
-`deals.csv`: `deal, company, stage, value, last_contact, next_step, close_date`. Stages: lead, qualified, proposal, negotiation, won, lost.
-
-`demo` writes sample files you can copy; it never overwrites existing ones. The `data` folder is in `.gitignore`. Do not commit personal data.
+See [data format](docs/data-format.md), including recognised column names.
 
 ## How it decides
 
-Follow-up limits are 14 days (lead), 10 (qualified), 7 (proposal) and 4 (negotiation). The forecast weights value by 10%, 25%, 50% and 75%. These are defaults, not predictions.
+- A deal is quiet after 14 days (lead), 10 (qualified), 7 (proposal) or 4 (negotiation).
+- An open deal with a past close date or no next step is flagged.
+- The forecast weights value by 10%, 25%, 50% and 75% by stage. These are defaults, not predictions.
+
+Change the numbers in [configuration](docs/configuration.md).
+
+## Documentation
+
+[Getting started](docs/getting-started.md) · [Data format](docs/data-format.md) · [Configuration](docs/configuration.md) · [Daily automation](docs/automation.md) · [AI assistants](docs/mcp.md) · [Privacy](docs/privacy.md)
 
 ## Limitations
 
-One CSV file in a single currency. No live connection to any CRM, and it does not send messages. `watch` runs only while the process is running.
+One currency per file. No live CRM connection and no message sending. Common export column names are recognised, but exports vary: run `check`, or map columns with `--map`. This is an early release (0.2.0) without real-world usage reports yet: [tell us what breaks](https://github.com/TheVaibhavKapoor/dealwarden/issues).
 
-## Roadmap
+## Contributing
 
-HubSpot and Salesforce export mappers, configurable stages, email drafts for review.
+Ideas and fixes are welcome. Read [CONTRIBUTING](CONTRIBUTING.md). If this helps you, a star helps others find it.
 
 ## The Warden family
 
-[socialwarden](https://github.com/TheVaibhavKapoor/socialwarden) · [vitalwarden](https://github.com/TheVaibhavKapoor/vitalwarden) · [lifewarden](https://github.com/TheVaibhavKapoor/lifewarden)
+| Agent | What it does | Try |
+|---|---|---|
+| [socialwarden](https://github.com/TheVaibhavKapoor/socialwarden) | Turns your post statistics into a short list of where to publish, what dropped and what to try. | [Playground](https://thevaibhavkapoor.github.io/socialwarden/) |
+| [vitalwarden](https://github.com/TheVaibhavKapoor/vitalwarden) | Compares your last week with your own earlier baseline in sleep, steps, resting heart rate, water and mood. | [Playground](https://thevaibhavkapoor.github.io/vitalwarden/) |
+| [lifewarden](https://github.com/TheVaibhavKapoor/lifewarden) | Turns your tasks and habit log into what is overdue, what is neglected and which streak is at risk. | [Playground](https://thevaibhavkapoor.github.io/lifewarden/) |
 
 ## License
 
